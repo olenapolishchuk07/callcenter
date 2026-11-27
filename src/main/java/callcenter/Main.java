@@ -13,9 +13,9 @@ public class Main {
                 new CallCenterModule("CALL-001", client, operator, telephony));
         Call call = injector.getInstance(Call.class);
         WebServer webServer = injector.getInstance(WebServer.class);
-        CallCenterController controller = new CallCenterController(call);
         CallCenterWebView view = new CallCenterWebView();
+        CallCenterController controller = new CallCenterController(call, view);
         System.out.println("Вебсервер Call Center запущено на http://localhost:8080/");
-        webServer.start(controller, view, 8080);
+        webServer.start(controller, 8080);
     }
 }

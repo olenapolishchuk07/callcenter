@@ -51,6 +51,15 @@ public class CallCenterWebView {
         return new HttpResult(200, new Message(result.getMessage()));
     }
 
+    public HttpResult invalidJson() {
+        return new HttpResult(400, new Message("Некоректне JSON-повідомлення."));
+    }
+
+    public HttpResult storageError() {
+        return new HttpResult(500, new Message(
+                "Сталася помилка сервера під час обробки запиту."));
+    }
+
     public HttpResult failure(CallCenterOperationResult result) {
         int status = switch (result.getType()) {
             case INVALID -> 400;

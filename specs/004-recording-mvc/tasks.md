@@ -309,3 +309,9 @@ T036 HTTP-перевірки DELETE і помилок
 - [X] T075 HIGH Створювати `CallRecording` у `src/main/java/callcenter/CallCenterController.java` для операцій створення та виправлення та передавати готовий об’єкт методам моделі замість сирих значень за FR-011
 - [X] T076 HIGH Отримати `Call` і `WebServer` явно через Guice в `src/main/java/callcenter/Main.java`, після чого узгодити створення контролера, вигляду та запуск сервера за FR-018
 - [X] T077 MEDIUM Доповнити `docs/class.mmd` повними оголошеннями операцій і зв’язків для `Call`, `CallRecording`, `CallCenterController`, `CallCenterWebView`, `JavalinWebServer`, `RecordingStore` і MVC-шляхів CRUD за FR-022
+
+## Phase 16: Convergence
+
+- [X] T078 HIGH Оновити `CallCenterController`, щоб він отримував `CallCenterWebView` через конструктор і повертав відповідь, підготовлену виглядом для читання та всіх CRUD-операцій, замість передачі необробленого результату моделі у Javalin за FR-011 і FR-012 (contradicts)
+- [X] T079 HIGH Звузити `WebServer.start` і реалізацію в `JavalinWebServer.start` до єдиних параметрів контролера й порту, прибравши параметр вигляду із сигнатури за FR-016 (contradicts)
+- [X] T080 HIGH Усунути з `JavalinWebServer` самостійне формування українських повідомлень, HTTP-кодів і запасного JSON-відповіді: адаптер має серіалізувати й застосувати готовий `CallCenterWebView.HttpResult`, а формування помилок некоректного JSON і сховища залишити вигляду за FR-012, FR-016, FR-020 і Constitution VIII (contradicts)

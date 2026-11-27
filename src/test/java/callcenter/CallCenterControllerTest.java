@@ -21,14 +21,14 @@ class CallCenterControllerTest {
                 new TelephonyService("Телефонія"), store);
         CallCenterController controller = new CallCenterController(call);
 
-        assertEquals(CallCenterOperationResult.Type.SUCCESS,
-                controller.create("REC", 42, "2026-11-20T14:30:00").getType());
-        assertEquals(CallCenterOperationResult.Type.INVALID,
-                controller.create("", 42, "2026-11-20T14:30:00").getType());
-        assertEquals(CallCenterOperationResult.Type.INVALID,
-                controller.create("REC-NULL", null, "2026-11-20T14:30:00").getType());
-        assertEquals(CallCenterOperationResult.Type.NOT_FOUND,
+        assertEquals(201,
+                controller.create("REC", 42, "2026-11-20T14:30:00").getStatus());
+        assertEquals(400,
+                controller.create("", 42, "2026-11-20T14:30:00").getStatus());
+        assertEquals(400,
+                controller.create("REC-NULL", null, "2026-11-20T14:30:00").getStatus());
+        assertEquals(404,
                 controller.update("REC", "DIFFERENT", 42,
-                        "2026-11-20T14:30:00").getType());
+                        "2026-11-20T14:30:00").getStatus());
     }
 }

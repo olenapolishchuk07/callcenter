@@ -37,7 +37,7 @@ class JavalinWebServerTest {
                 new Operator("O", "Оператор", "Доступний"),
                 new TelephonyService("Телефонія"), store);
         server = new JavalinWebServer();
-        server.start(new CallCenterController(call), new CallCenterWebView(), 18080);
+        server.start(new CallCenterController(call, new CallCenterWebView()), 18080);
 
         HttpResponse<String> response = HttpClient.newHttpClient().send(
                 HttpRequest.newBuilder(URI.create("http://localhost:18080/api/CallCenter")).GET().build(),
@@ -74,7 +74,7 @@ class JavalinWebServerTest {
                 new Operator("O", "Оператор", "Доступний"),
                 new TelephonyService("Телефонія"), store);
         server = new JavalinWebServer();
-        server.start(new CallCenterController(call), new CallCenterWebView(), 18081);
+        server.start(new CallCenterController(call, new CallCenterWebView()), 18081);
 
         HttpResponse<String> created = send("POST", "/api/CallCenter",
                 "{\"recordingId\":\"REC-1\",\"duration\":10,\"createdAt\":\"2026-11-20T10:00:00\"}");
@@ -125,7 +125,7 @@ class JavalinWebServerTest {
                 new Operator("O", "Оператор", "Доступний"),
                 new TelephonyService("Телефонія"), store);
         server = new JavalinWebServer();
-        server.start(new CallCenterController(call), new CallCenterWebView(), 18082);
+        server.start(new CallCenterController(call, new CallCenterWebView()), 18082);
 
         HttpResponse<String> response = HttpClient.newHttpClient().send(
                 HttpRequest.newBuilder(URI.create("http://localhost:18082/api/CallCenter")).GET().build(),

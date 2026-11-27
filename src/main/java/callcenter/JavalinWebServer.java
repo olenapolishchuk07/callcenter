@@ -17,48 +17,42 @@ public class JavalinWebServer implements WebServer {
     }
 
     @Override
-    public void start(CallCenterController controller, CallCenterWebView view, int port) {
+    public void start(CallCenterController controller, int port) {
         app = Javalin.create(config -> config.staticFiles.add("/public"));
 
         app.get("/", ctx -> ctx.redirect("/index.html"));
         app.get("/api/CallCenter", ctx ->
-                apply(ctx, view.read(controller.readAll())));
+                apply(ctx, controller.readAll()));
         app.post("/api/CallCenter", ctx -> {
             try {
                 Map<String, Object> body = readRecording(ctx);
-                CallCenterOperationResult result = controller.create(
+                CallCenterWebView.HttpResult result = controller.create(
                         stringValue(body, "recordingId"),
                         body.get("duration"),
                         stringValue(body, "createdAt"));
-                apply(ctx, view.create(result));
+                apply(ctx, result);
             } catch (Exception exception) {
-                apply(ctx, view.failure(CallCenterOperationResult.failure(
-                        CallCenterOperationResult.Type.INVALID,
-                        "Некоректне JSON-повідомлення.")));
+                apply(ctx, controller.invalidJson());
             }
         });
         app.put("/api/CallCenter/{id}", ctx -> {
             try {
                 Map<String, Object> body = readRecording(ctx);
-                CallCenterOperationResult result = controller.update(
+                CallCenterWebView.HttpResult result = controller.update(
                         ctx.pathParam("id"),
                         stringValue(body, "recordingId"),
                         body.get("duration"),
                         stringValue(body, "createdAt"));
-                apply(ctx, view.update(result));
+                apply(ctx, result);
             } catch (Exception exception) {
-                apply(ctx, view.failure(CallCenterOperationResult.failure(
-                        CallCenterOperationResult.Type.INVALID,
-                        "Некоректне JSON-повідомлення.")));
+                apply(ctx, controller.invalidJson());
             }
         });
         app.delete("/api/CallCenter/{id}", ctx ->
-                apply(ctx, view.delete(controller.delete(ctx.pathParam("id")))));
+                apply(ctx, controller.delete(ctx.pathParam("id"))));
 
         app.exception(Exception.class, (exception, ctx) ->
-                apply(ctx, view.failure(CallCenterOperationResult.failure(
-                        CallCenterOperationResult.Type.STORAGE_ERROR,
-                        "Сталася помилка сервера під час обробки запиту."))));
+                apply(ctx, controller.storageError()));
         app.start(port);
     }
 
@@ -85,9 +79,7 @@ public class JavalinWebServer implements WebServer {
             ctx.contentType("application/json; charset=utf-8");
             ctx.result(objectMapper.writeValueAsString(result.getBody()));
         } catch (Exception exception) {
-            ctx.status(500);
-            ctx.contentType("application/json; charset=utf-8");
-            ctx.result("{\"message\":\"Сталася помилка сервера під час обробки запиту.\"}");
+            throw new RuntimeException(exception);
         }
     }
 }
