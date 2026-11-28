@@ -37,8 +37,8 @@ IWebServer -- [JavalinWebServer]
 [CallCenterModule] ..> [JavalinWebServer] : прив'язує
 [CallCenterModule] ..> [SqliteRecordingStore] : прив'язує
 
-[JavalinWebServer] --> [CallCenterWebView] : готує відповідь
 [CallCenterController] --> [Call] : читання / зміна
+[CallCenterController] --> [CallCenterWebView] : готує відповідь
 
 [Call] ..> IRecordingStore : використовує
 [Call] *-- [CallRecording]

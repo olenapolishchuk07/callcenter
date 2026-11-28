@@ -1,12 +1,10 @@
 package callcenter;
 
-import com.google.inject.Inject;
 
 public class CallCenterController {
     private final Call call;
     private final CallCenterWebView view;
 
-    @Inject
     public CallCenterController(Call call, CallCenterWebView view) {
         if (call == null) {
             throw new IllegalArgumentException("Модель дзвінка є обов'язковою.");

@@ -151,11 +151,15 @@ classDiagram
     namespace controller {
         class CallCenterController {
             -Call call
+            -CallCenterWebView view
+            +CallCenterController(call: Call, view: CallCenterWebView)
             +CallCenterController(call: Call)
-            +readAll() CallCenterOperationResult
-            +create(recordingId: String, duration: Object, createdAt: String) CallCenterOperationResult
-            +update(pathId: String, recordingId: String, duration: Object, createdAt: String) CallCenterOperationResult
-            +delete(recordingId: String) CallCenterOperationResult
+            +readAll() HttpResult
+            +create(recordingId: String, duration: Object, createdAt: String) HttpResult
+            +update(pathId: String, recordingId: String, duration: Object, createdAt: String) HttpResult
+            +delete(recordingId: String) HttpResult
+            +invalidJson() HttpResult
+            +storageError() HttpResult
         }
     }
 
@@ -171,6 +175,8 @@ classDiagram
             +create(result: CallCenterOperationResult) HttpResult
             +update(result: CallCenterOperationResult) HttpResult
             +delete(result: CallCenterOperationResult) HttpResult
+            +invalidJson() HttpResult
+            +storageError() HttpResult
             +failure(result: CallCenterOperationResult) HttpResult
         }
         class HttpResult {
@@ -186,14 +192,14 @@ classDiagram
     namespace infrastructure {
         class WebServer {
             <<interface>>
-            +start(controller: CallCenterController, view: CallCenterWebView, port: int) void
+            +start(controller: CallCenterController, port: int) void
             +stop() void
         }
         class JavalinWebServer {
             -ObjectMapper objectMapper
             -Javalin app
             +JavalinWebServer()
-            +start(controller: CallCenterController, view: CallCenterWebView, port: int) void
+            +start(controller: CallCenterController, port: int) void
             +stop() void
         }
         class SqliteRecordingStore {
@@ -243,10 +249,10 @@ classDiagram
     WebServer <|.. JavalinWebServer
     WebPage ..> JavalinWebServer : HTTP / JSON
     JavalinWebServer ..> CallCenterController : маршрути
-    JavalinWebServer ..> CallCenterWebView : готує відповідь
     CallCenterController --> Call : координує
+    CallCenterController --> CallCenterWebView : готує відповідь
     CallCenterController ..> CallRecording : створює
-    CallCenterController ..> CallCenterOperationResult : повертає
+    CallCenterController ..> CallCenterOperationResult : передає до view
     CallCenterWebView ..> CallCenterOperationResult : читає
     CallCenterWebView ..> HttpResult : створює
     CallCenterModule ..> WebServer : прив'язує
