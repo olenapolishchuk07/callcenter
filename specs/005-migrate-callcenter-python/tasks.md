@@ -23,12 +23,12 @@ description: "Список завдань для перенесення CallCent
 
 **Мета**: Підготувати Python-пакет, захистити Java-джерело й перенести статичні ресурси
 
-- [ ] T001 Перемістити незмінний Java-проєкт із `src/main/java/callcenter/` і `src/main/resources/`, а також `pom.xml` до каталогу `legacy-java/`
+- [ ] T001 Перемістити незмінний Java-проєкт із `src/main/java/callcenter/` і `src/main/resources/`, а також `pom.xml` до каталогу `legacy-java/`; до переміщення зафіксувати контрольні хеші початкових Java-файлів і `pom.xml` для наступної перевірки незмінності
 - [ ] T002 Створити src-layout пакет і модуль пакета `src/callcenter/__init__.py`
 - [ ] T003 Створити файл декларативних залежностей `pyproject.toml` із Python 3.14.10, FastAPI 0.165.0, Uvicorn 0.54.0, Pydantic 2.14.4, pytest 9.2.0 і httpx 0.29.0
-- [ ] T004 Додати каталог `data/` до `.gitignore` і створити у ньому робочий каталог для БД `data/callcenter.db`
+- [ ] T004 Додати каталог `data/` до `.gitignore`, створити робочий каталог `data/`; порожній файл `data/callcenter.db` створюється лише `src/callcenter/sqlite_recording_store.py` під час запуску або тестованої ініціалізації
 - [ ] T005 Скопіювати `index.html`, `script.js` і `style.css` байт-у-байт із Java-ресурсів до `src/callcenter/static/`
-- [ ] T006 Створити початкову структуру тестів у `tests/unit/`, `tests/integration/` і `tests/contract/`
+- [ ] T006 Створити початкову структуру тестів у `tests/unit/`, `tests/integration/` і `tests/contract/`; прив'язати набори до FR-010 і єдиної перевірки FR-016 через `python -m pytest`
 
 ---
 
@@ -42,7 +42,7 @@ description: "Список завдань для перенесення CallCent
 - [ ] T008 Реалізувати протокол `RecordingStore` із методами `find_all`, `find_by_id`, `insert`, `update`, `delete` і сумісним `save` у `src/callcenter/recording_store.py`
 - [ ] T009 Реалізувати єдину класову SQLite-адаптацію в `src/callcenter/sqlite_recording_store.py` із таблицею `call_recordings(recordingId TEXT PRIMARY KEY, duration INTEGER NOT NULL, createdAt TEXT NOT NULL)`
 - [ ] T010 Реалізувати носій предметного результату `CallCenterOperationResult` із полями `success`, `message`, `type`, `recordings` і `recording` у `src/callcenter/call_center_operation_result.py`
-- [ ] T011 Реалізувати базові доменні ролі `CallCenterParticipant`, `Client`, `Operator`, `Supervisor`, `QualityEvaluation`, `ConversationSummary`, `TelephonyService` і `EmailService` у відповідних модулях `src/callcenter/`
+- [ ] T011 Реалізувати базові доменні ролі `CallCenterParticipant`, `Client`, `Operator`, `Supervisor`, `QualityEvaluation`, `ConversationSummary`, `TelephonyService` і `EmailService` у відповідних модулях `src/callcenter/`; перевірити кожну роль проти її Java-класу та відповідності в майбутній CRC/таблиці трасованості
 - [ ] T012 Реалізувати протоколи `ConversationScript` і `StandardConversationScript` із перевірками Java-поведінки в `src/callcenter/conversation_script.py` і `src/callcenter/standard_conversation_script.py`
 - [ ] T013 Реалізувати предметну модель `Call` із станом `NewRequest`, колекцією записів і впровадженням `RecordingStore` у `src/callcenter/call.py`
 - [ ] T014 Реалізувати контролер `CallCenterController` і вигляд `CallCenterWebView` у `src/callcenter/call_center_controller.py` та `src/callcenter/call_center_web_view.py`
@@ -61,11 +61,11 @@ description: "Список завдань для перенесення CallCent
 
 ### Тести для історії користувача 1
 
-- [ ] T017 [P] [US1] Додати unit-тест перевірок `recording_id: str` у `tests/unit/test_call_recording.py`
-- [ ] T018 [P] [US1] Додати unit-тест правил `duration: int`, включно з від'ємним, дробовим і нечисловим значенням у `tests/unit/test_call_recording.py`
-- [ ] T019 [P] [US1] Додати unit-тест відсутнього та некоректного ISO-8601 `created_at` у `tests/unit/test_call_recording.py`
+- [ ] T017 [P] [US1] Додати unit-тест перевірок `recording_id: str` у `tests/unit/test_call_recording.py`, очікуючи «Ідентифікатор запису є обов'язковим.» для `null`, порожнього або такого, що складається лише з пробілів
+- [ ] T018 [P] [US1] Додати unit-тест правил `duration: int`, включно з від'ємним, дробовим і нечисловим значенням у `tests/unit/test_call_recording.py`; перевіряти точні Java-повідомлення для від'ємної і решти некоректних значень
+- [ ] T019 [P] [US1] Додати unit-тест відсутнього та некоректного ISO-8601 `created_at` у `tests/unit/test_call_recording.py`; очікувати «Дата й час створення є обов'язковими.» або «Дата й час створення мають бути коректним ISO-8601 рядком.»
 - [ ] T020 [P] [US1] Додати unit-тести читання, додавання, оновлення й видалення через підставне `RecordingStore` у `tests/unit/test_call.py`
-- [ ] T021 [P] [US1] Додати contract-тести GET `/`, GET `/api/CallCenter` і статичних ресурсів у `tests/contract/test_http_api.py`
+- [ ] T021 [P] [US1] Додати contract-тести GET `/`, успішного GET `/api/CallCenter`, помилки сховища GET `/api/CallCenter` зі статусом `500` і повідомленням `{"message":"Не вдалося прочитати записи зі сховища."}`, а також статичних ресурсів у `tests/contract/test_http_api.py`
 - [ ] T022 [P] [US1] Додати contract-тести POST `/api/CallCenter` для успіху, некоректного тіла, дубля, забороненого стану й помилки сховища у `tests/contract/test_http_api.py`
 - [ ] T023 [P] [US1] Додати contract-тести PUT `/api/CallCenter/{id}` для успіху, відсутності, невідповідності ID, некоректних даних, забороненого стану й помилки сховища у `tests/contract/test_http_api.py`
 - [ ] T024 [P] [US1] Додати contract-тест DELETE `/api/CallCenter/{id}` для успіху, відсутності, забороненого стану й помилки сховища у `tests/contract/test_http_api.py`
@@ -127,7 +127,7 @@ description: "Список завдань для перенесення CallCent
 - [ ] T048 [P] [US3] Актуалізувати `docs/sequence.mmd` для сценаріїв читання й зміни записів через FastAPI у `src/callcenter/`
 - [ ] T049 [P] [US3] Актуалізувати `docs/state.mmd` без зміни Java-станів і заборонених переходів Call
 - [ ] T050 [US3] Створити `docs/crc.md` із таблицею «Клас», «Обов'язки», «Співвиконавці» для всіх перенесених класів
-- [ ] T051 [US3] Перевірити й задокументувати незмінність `legacy-java/`, `docs/crc.xlsx` і `docs/usecase.puml`
+- [ ] T051 [US3] Перевірити й задокументувати незмінність `legacy-java/`, `docs/crc.xlsx` і `docs/usecase.puml`, порівнюючи контрольні хеші початкового стану з поточним станом
 - [ ] T052 [US3] Перевірити збіг статичних файлів із legacy-копіями шляхом побайтового порівняння у `tests/integration/test_static_assets.py`
 
 **Контрольна точка**: Вся документація й таблиця відповідності пов'язані з реалізацією й тестами
@@ -139,12 +139,12 @@ description: "Список завдань для перенесення CallCent
 **Мета**: Завершити якість, перевірки й документацію всього перенесення
 
 - [ ] T053 Запустити повний набір `python -m pytest` і усунути провали у `tests/`
-- [ ] T054 [P] Перевірити байт-у-байт незмінність усіх файлів у `legacy-java/` відносно початкових Java-файлів
+- [ ] T054 [P] Перевірити байт-у-байт незмінність усіх файлів у `legacy-java/` відносно контрольних хешів початкових Java-файлів і `pom.xml`, зафіксованих у T001
 - [ ] T055 [P] Перевірити точні українські повідомлення й статуси проти `specs/005-migrate-callcenter-python/contracts/http-api.md`
 - [ ] T056 [P] Перевірити відсутність SQL поза `src/callcenter/sqlite_recording_store.py`
 - [ ] T057 [P] Перевірити відсутність доменної логіки у `src/callcenter/fastapi_web_server.py`
 - [ ] T058 Перевірити ручний сценарій із `specs/005-migrate-callcenter-python/quickstart.md` на порту 8080
-- [ ] T059 Оновити дату й остаточний статус реалізації в `specs/005-migrate-callcenter-python/spec.md`
+- [ ] T059 Оновити дату й остаточний статус реалізації в `specs/005-migrate-callcenter-python/spec.md`, фіксуючи завершені перевірки CRUD, запуску, документації та незмінності legacy-файлів
 
 ---
 
