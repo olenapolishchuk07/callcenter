@@ -4,7 +4,8 @@
 
 **Створено**: 2026-11-27
 
-**Статус**: Чернетка
+**Статус**: Реалізовано
+**Дата реалізації**: 2026-11-29
 
 **Вхідний запит**: Перенести проєкт CallCenter з Java на Python зі збереженням поведінки останньої виконаної задачі, автоматизованими тестами та актуалізованою документацією.
 
@@ -107,6 +108,20 @@
 - `specs/004-recording-mvc/spec.md` у припущеннях вказує композицію `Call *-- "0..1" CallRecording`, тоді як `docs/class.mmd` показує `0..*`. Java-код `src/main/java/callcenter/Call.java` містить колекцію `List<CallRecording>`, а `Call` і `RecordingStore` читають та керують множиною записів. Python-версія MUST зберегти поведінку колекції з Java-коду; припущення `0..1` не застосовується.
 - Специфікація 004 та README описують причину відмови для відсутнього запису як «об’єкт не знайдено», тоді як Java-код у `Call.java` повертає повідомлення «Запис не знайдено.». Оскільки джерелом є код Java, нова версія MUST зберегти точне повідомлення «Запис не знайдено.».
 - Документація задачі 004 описує Java/Maven/Javalin/Guice та `target/callcenter.db`; це відповідники попередньої реалізації, які під час перенесення замінюються згідно з таблицею вище. Ці технологічні зміни не є зміною поведінки.
+
+## Таблиця відповідності реалізації
+
+| Поведінка в Java-версії | Де реалізовано в Python | Чим перевіряється |
+|---|---|---|
+| `CallRecording` і перевірка даних | `src/callcenter/call_recording.py` | `tests/unit/test_call_recording.py` |
+| CRUD предметної моделі `Call` | `src/callcenter/call.py` | `tests/unit/test_call.py` |
+| Контролер CRUD | `src/callcenter/call_center_controller.py` | Contract-тести HTTP |
+| Перетворення на HTTP-відповідь | `src/callcenter/call_center_web_view.py` | `tests/contract/test_http_api.py` |
+| Маршрути FastAPI | `src/callcenter/fastapi_web_server.py` | `tests/contract/test_http_api.py` |
+| SQLite CRUD | `src/callcenter/sqlite_recording_store.py` | `tests/integration/test_sqlite_recording_store.py` |
+| Статичні ресурси | `src/callcenter/static/` | `tests/integration/test_static_assets.py` |
+| Запуск порту 8080 | `src/callcenter/main.py`, `src/callcenter/__main__.py` | `tests/integration/test_fastapi_web_server.py`, ручна перевірка quickstart |
+| Наявні доменні ролі | Модулі `call_center_participant.py`, `client.py`, `operator.py`, `supervisor.py`, `quality_evaluation.py`, `conversation_summary.py`, `telephony_service.py`, `email_service.py` | Unit-тести і таблиця CRC |
 - `src/main/java/callcenter/ConsoleEncoding.java` є Java-специфічним засобом кодування консолі. Python-версія не повинна додавати консольний сценарій або окрему бібліотеку для його імітації; повідомлення запуску лишається українським.
 
 ### Ключові сутності

@@ -1,8 +1,8 @@
 @startuml
 actor "Користувач" as User
-[Main]
-node "Вебсервер Jetty" as Jetty
-database "База даних SQLite\n(target/callcenter.db)" as SQLite
+[main.py]
+node "Вебсервер Uvicorn/FastAPI\nпорт 8080" as Web
+database "База даних SQLite\n(data/callcenter.db)" as SQLite
 
 package "view" {
   component "Вебсторінка\nindex.html, script.js, style.css" as WebPage
@@ -15,8 +15,8 @@ package "controller" {
 
 package "infrastructure" {
   () "WebServer" as IWebServer
-  [JavalinWebServer]
-  [CallCenterModule]
+  [FastAPIWebServer]
+  [main.py]
   [SqliteRecordingStore]
 }
 
@@ -27,17 +27,14 @@ package "model" {
 }
 
 User --> WebPage : дії користувача
-WebPage --> Jetty : HTTP-запити, JSON
+WebPage --> Web : HTTP-запити, JSON
 
-[Main] ..> IWebServer : запускає
-IWebServer -- [JavalinWebServer]
-[JavalinWebServer] --> Jetty : запускає
-[JavalinWebServer] --> [CallCenterController] : маршрути
-
-[CallCenterModule] ..> [JavalinWebServer] : прив'язує
-[CallCenterModule] ..> [SqliteRecordingStore] : прив'язує
-
-[JavalinWebServer] --> [CallCenterWebView] : готує відповідь
+[main.py] ..> IWebServer : запускає
+IWebServer -- [FastAPIWebServer]
+[FastAPIWebServer] --> Web : запускає
+[FastAPIWebServer] --> [CallCenterController] : маршрути
+[main.py] ..> [SqliteRecordingStore] : прив'язує
+[FastAPIWebServer] --> [CallCenterWebView] : готує відповідь
 [CallCenterController] --> [Call] : читання / зміна
 
 [Call] ..> IRecordingStore : використовує
