@@ -82,3 +82,37 @@ def test_rejected_change_does_not_mutate_collection(call_with_store):
     result = call.delete_recording("R1")
     assert result.type == OperationType.CONFLICT
     assert call.get_recordings() == before
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        "add",
+        "update",
+        "delete",
+    ],
+)
+def test_storage_failure_does_not_mutate_collection(call_with_store, operation):
+    call, store = call_with_store
+    existing = CallRecording("R1", 30, "2026-11-29T12:00:00")
+    call.add_recording(existing)
+    before = call.get_recordings()
+
+    if operation == "add":
+        def fail(*args):
+            raise RuntimeError("storage failure")
+        store.insert = fail
+        result = call.add_recording(CallRecording("R2", 30, "2026-11-29T12:00:00"))
+    elif operation == "update":
+        def fail(*args):
+            raise RuntimeError("storage failure")
+        store.update = fail
+        result = call.update_recording("R1", CallRecording("R1", 45, "2026-11-29T13:00:00"))
+    else:
+        def fail(*args):
+            raise RuntimeError("storage failure")
+        store.delete = fail
+        result = call.delete_recording("R1")
+
+    assert result.type == OperationType.STORAGE_ERROR
+    assert call.get_recordings() == before

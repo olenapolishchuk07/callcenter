@@ -122,6 +122,28 @@
 | Статичні ресурси | `src/callcenter/static/` | `tests/integration/test_static_assets.py` |
 | Запуск порту 8080 | `src/callcenter/main.py`, `src/callcenter/__main__.py` | `tests/integration/test_fastapi_web_server.py`, ручна перевірка quickstart |
 | Наявні доменні ролі | Модулі `call_center_participant.py`, `client.py`, `operator.py`, `supervisor.py`, `quality_evaluation.py`, `conversation_summary.py`, `telephony_service.py`, `email_service.py` | Unit-тести і таблиця CRC |
+| `CallCenterParticipant` | `src/callcenter/call_center_participant.py` | `docs/crc.md` |
+| `Client` | `src/callcenter/client.py` | `docs/crc.md` |
+| `Operator` | `src/callcenter/operator.py` | `tests/unit/test_call.py`, `docs/crc.md` |
+| `Supervisor` | `src/callcenter/supervisor.py` | `docs/crc.md` |
+| `ConversationScript` і `StandardConversationScript` | `src/callcenter/conversation_script.py`, `src/callcenter/standard_conversation_script.py` | `docs/crc.md` |
+| `QualityEvaluation` | `src/callcenter/quality_evaluation.py` | `docs/crc.md` |
+| `ConversationSummary` | `src/callcenter/conversation_summary.py` | `docs/crc.md` |
+| `TelephonyService` | `src/callcenter/telephony_service.py` | `tests/unit/test_call.py`, `docs/crc.md` |
+| `EmailService` | `src/callcenter/email_service.py` | `docs/crc.md` |
+| `CallCenterOperationResult` | `src/callcenter/call_center_operation_result.py` | `tests/contract/test_http_api.py`, `tests/unit/test_call.py` |
+| `RecordingStore` | `src/callcenter/recording_store.py` | `tests/unit/test_call.py`, `tests/integration/test_sqlite_recording_store.py` |
+| `GET /` та статичні ресурси | `src/callcenter/fastapi_web_server.py` | `tests/contract/test_http_api.py`, `tests/integration/test_static_assets.py` |
+| `GET /api/CallCenter` | `src/callcenter/call.py`, `src/callcenter/fastapi_web_server.py` | `tests/contract/test_http_api.py` |
+| `POST /api/CallCenter` | `src/callcenter/call.py`, `src/callcenter/fastapi_web_server.py` | `tests/contract/test_http_api.py` |
+| `PUT /api/CallCenter/{id}` | `src/callcenter/call.py`, `src/callcenter/fastapi_web_server.py` | `tests/contract/test_http_api.py` |
+| `DELETE /api/CallCenter/{id}` | `src/callcenter/call.py`, `src/callcenter/fastapi_web_server.py` | `tests/contract/test_http_api.py` |
+| Обов'язковий `recordingId` | `src/callcenter/call_recording.py` | `tests/unit/test_call_recording.py`, `tests/contract/test_http_api.py` |
+| Невід'ємна й лімітована `duration` | `src/callcenter/call_recording.py` | `tests/unit/test_call_recording.py`, `tests/contract/test_http_api.py` |
+| Коректний ISO-8601 `createdAt` | `src/callcenter/call_recording.py` | `tests/unit/test_call_recording.py`, `tests/contract/test_http_api.py` |
+| Унікальність `recordingId` | `src/callcenter/call.py`, `src/callcenter/sqlite_recording_store.py` | `tests/unit/test_call.py`, `tests/contract/test_http_api.py` |
+| Незмінність `recordingId` при PUT | `src/callcenter/call.py`, `src/callcenter/call_center_controller.py` | `tests/contract/test_http_api.py` |
+| Заборонені стани й недоступний оператор | `src/callcenter/call.py` | `tests/unit/test_call.py`, `tests/contract/test_http_api.py` |
 - `src/main/java/callcenter/ConsoleEncoding.java` є Java-специфічним засобом кодування консолі. Python-версія не повинна додавати консольний сценарій або окрему бібліотеку для його імітації; повідомлення запуску лишається українським.
 
 ### Ключові сутності
