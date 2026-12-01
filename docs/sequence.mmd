@@ -1,13 +1,21 @@
 sequenceDiagram
     autonumber
-    actor Користувач
-    participant WebPage as Вебсторінка
-    participant FastAPI as FastAPIWebServer
-    participant Controller as CallCenterController
-    participant View as CallCenterWebView
-    participant Call
-    participant Store as SqliteRecordingStore
-    participant SQLite as SQLite
+    box view
+        actor Користувач
+        participant WebPage as Вебсторінка
+        participant View as CallCenterWebView
+    end
+    box infrastructure
+        participant FastAPI as FastAPIWebServer
+        participant Store as SqliteRecordingStore
+        participant SQLite as SQLite
+    end
+    box controller
+        participant Controller as CallCenterController
+    end
+    box model
+        participant Call
+    end
 
     Користувач->>WebPage: відкриває http://localhost:8080/
     WebPage->>FastAPI: GET / /index.html
@@ -26,17 +34,34 @@ sequenceDiagram
     View-->>FastAPI: HttpResult(200, JSON-масив)
     FastAPI-->>WebPage: 200 OK
 
-    Користувач->>WebPage: додає або виправляє запис
-    WebPage->>FastAPI: POST або PUT з JSON
-    FastAPI->>Controller: create(...) або update(...)
-    Controller->>Call: add_recording(...) або update_recording(...)
-    Call->>Store: find_by_id / insert / update
+    rect rgb(235, 245, 255)
+        Note over Користувач,SQLite: Додавання запису — POST /api/CallCenter
+        Користувач->>WebPage: додає запис
+        WebPage->>FastAPI: POST /api/CallCenter з JSON
+        FastAPI->>Controller: create(...)
+        Controller->>Call: add_recording(...)
+        Call->>Store: insert
+        Store->>SQLite: INSERT
+        SQLite-->>Store: результат
+        Store-->>Call: результат
+        Call-->>Controller: CallCenterOperationResult
+        Controller-->>FastAPI: результат
+        FastAPI->>View: create(result)
+        View-->>FastAPI: 201 або 400/409/500
+        FastAPI-->>WebPage: точне JSON-повідомлення
+    end
+
+    Користувач->>WebPage: виправляє запис
+    WebPage->>FastAPI: PUT /api/CallCenter/{id} з JSON
+    FastAPI->>Controller: update(...)
+    Controller->>Call: update_recording(...)
+    Call->>Store: find_by_id / update
     Store->>SQLite: SQL-запит
     SQLite-->>Store: результат
     Call-->>Controller: CallCenterOperationResult
     Controller-->>FastAPI: результат
-    FastAPI->>View: create(result) або update(result)
-    View-->>FastAPI: 201/200 або 400/404/409/500
+    FastAPI->>View: update(result)
+    View-->>FastAPI: 200 або 400/404/409/500
     FastAPI-->>WebPage: точне JSON-повідомлення
 
     Користувач->>WebPage: видаляє запис

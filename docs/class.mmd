@@ -1,39 +1,47 @@
 classDiagram
     direction LR
 
-    class CallCenterParticipant
-    class Client
-    class Operator
-    class Supervisor
-    class ConversationScript
-    class StandardConversationScript
-    class Call {
-        +call_id
-        +state
-        +recordings
-        +find_all_recordings()
-        +add_recording()
-        +update_recording()
-        +delete_recording()
+    namespace model {
+        class CallCenterParticipant
+        class Client
+        class Operator
+        class Supervisor
+        class ConversationScript
+        class StandardConversationScript
+        class Call {
+            +call_id
+            +state
+            +recordings
+            +find_all_recordings()
+            +add_recording()
+            +update_recording()
+            +delete_recording()
+        }
+        class CallRecording {
+            +recording_id
+            +duration
+            +created_at
+            +listen()
+        }
+        class RecordingStore
+        class CallCenterOperationResult
+        class QualityEvaluation
+        class ConversationSummary
     }
-    class CallRecording {
-        +recording_id
-        +duration
-        +created_at
-        +listen()
+    namespace view {
+        class CallCenterWebView
     }
-    class RecordingStore
-    class SqliteRecordingStore
-    class CallCenterOperationResult
-    class QualityEvaluation
-    class ConversationSummary
-    class TelephonyService
-    class EmailService
-    class CallCenterController
-    class CallCenterWebView
-    class WebServer
-    class FastAPIWebServer
-    class Main
+    namespace controller {
+        class CallCenterController
+    }
+    namespace infrastructure {
+        class SqliteRecordingStore
+        class TelephonyService
+        class EmailService
+        class WebServer
+        class FastAPIWebServer
+        class Main
+    }
 
     CallCenterParticipant <|-- Client
     CallCenterParticipant <|-- Operator

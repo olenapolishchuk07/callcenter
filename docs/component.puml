@@ -26,19 +26,19 @@ package "model" {
   () "RecordingStore" as IRecordingStore
 }
 
-User --> WebPage : дії користувача
-WebPage --> Web : HTTP-запити, JSON
+User -right-> WebPage : дії користувача
+WebPage -right-> Web : HTTP-запити, JSON
 
-[main.py] ..> IWebServer : запускає
+[main.py] ..down.> IWebServer : запускає
 IWebServer -- [FastAPIWebServer]
-[FastAPIWebServer] --> Web : запускає
-[FastAPIWebServer] --> [CallCenterController] : маршрути
-[main.py] ..> [SqliteRecordingStore] : прив'язує
-[FastAPIWebServer] --> [CallCenterWebView] : готує відповідь
-[CallCenterController] --> [Call] : читання / зміна
+[FastAPIWebServer] -right-> Web : запускає
+[FastAPIWebServer] -left-> [CallCenterController] : маршрути
+[main.py] ..down..> [SqliteRecordingStore] : прив'язує
+[FastAPIWebServer] -left-> [CallCenterWebView] : готує відповідь
+[CallCenterController] -right-> [Call] : читання / зміна
 
-[Call] ..> IRecordingStore : використовує
+[Call] ..down..> IRecordingStore : використовує
 [Call] *-- [CallRecording]
 IRecordingStore -- [SqliteRecordingStore]
-[SqliteRecordingStore] --> SQLite : SQL-запити
+[SqliteRecordingStore] -right-> SQLite : SQL-запити
 @enduml
